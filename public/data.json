@@ -1,0 +1,103 @@
+{
+  "event": {
+    "title": "SSSS Extravaganza",
+    "subtitle": "Three Clues. One Santa.",
+    "date": "23 December",
+    "venue": "Khar Social",
+    "host": "Punelf",
+    "budget": "₹500–₹1,000",
+    "tagline": "What Santa knows, Santa keeps secret."
+  },
+  "participants": [
+    {
+      "name": "Puneet",
+      "santa": "Prekshaa",
+      "clues": [
+        "I have a weakness for things that were probably cool in the last century, like vinyl, rock music and old-school motorcycles.",
+        "I've probably considered starting a business around at least three of my hobbies.",
+        "I'm not technically in charge of anything here, but somehow I keep ending up organising things."
+      ]
+    },
+    {
+      "name": "Prekshaa",
+      "santa": "Ananya",
+      "clues": [
+        "I have a questionable relationship with punctuality.",
+        "I've been known to switch languages mid-sentence without noticing.",
+        "I am almost always the last person to leave a social."
+      ]
+    },
+    {
+      "name": "Ananya",
+      "santa": "Rohan",
+      "clues": [
+        "I own more books than I will realistically finish.",
+        "I have strong opinions about coffee that nobody asked for.",
+        "I once danced until my shoes gave up before I did."
+      ]
+    },
+    {
+      "name": "Rohan",
+      "santa": "Meera",
+      "clues": [
+        "My camera roll is ninety percent buildings and ten percent people.",
+        "I can name the year of most jazz standards within three guesses.",
+        "I always end up near the speakers, no matter where I start the evening."
+      ]
+    },
+    {
+      "name": "Meera",
+      "santa": "Kabir",
+      "clues": [
+        "I have an unhealthy relationship with stationery.",
+        "I've travelled outside India for a dance.",
+        "I will absolutely cry at a good live band."
+      ]
+    },
+    {
+      "name": "Kabir",
+      "santa": "Tara",
+      "clues": [
+        "I have approximately seventeen projects open and none of them finished.",
+        "I can spend an hour designing something nobody will ever notice.",
+        "I volunteer for things before reading the details."
+      ]
+    },
+    {
+      "name": "Tara",
+      "santa": "Dev",
+      "clues": [
+        "I romanticise the 1920s a little more than is healthy.",
+        "I have a specific and correct opinion about every cocktail.",
+        "People recognise me by my laugh before they see my face."
+      ]
+    },
+    {
+      "name": "Dev",
+      "santa": "Nikita",
+      "clues": [
+        "I have a bad habit of buying instruments I can barely play.",
+        "I like things that are unnecessarily complicated and analogue.",
+        "I have never once arrived anywhere without a backup plan."
+      ]
+    },
+    {
+      "name": "Nikita",
+      "santa": "Arjun",
+      "clues": [
+        "I am three hobbies deep into avoiding my actual responsibilities.",
+        "I have an inexplicable attraction to anything made of brass and wood.",
+        "I will find the coldest spot in any room and stay there."
+      ]
+    },
+    {
+      "name": "Arjun",
+      "santa": "Puneet",
+      "clues": [
+        "I have more playlists than friends.",
+        "I can talk about film scores for longer than is socially acceptable.",
+        "I'm the one who suggests the after-party and then leaves first."
+      ]
+    }
+  ]
+}
