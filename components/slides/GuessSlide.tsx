@@ -1,4 +1,4 @@
-import type { QueueEntry } from "@/lib/types";
+import type { QueueEntry } from "@/model";
 
 export default function GuessSlide({ entry }: { entry: QueueEntry }) {
   return (

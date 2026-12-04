@@ -1,4 +1,4 @@
-import FallingSnow from "../FallingSnow";
+import { FallingSnow } from "../Doodles";
 
 function Bauble() {
   const size = "clamp(8.5rem,17vw,11.5rem)";

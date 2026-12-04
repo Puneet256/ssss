@@ -1,4 +1,4 @@
-import type { QueueEntry } from "@/lib/types";
+import type { QueueEntry } from "@/model";
 
 const LABELS = ["The vague one", "Getting warmer", "The dead giveaway"];
 

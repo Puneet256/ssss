@@ -1,18 +1,25 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { shuffle } from "@/lib/deck";
-import { land, tick } from "@/lib/sound";
-import type { QueueEntry, SnapRef } from "@/lib/types";
+import { shuffle, type QueueEntry, type SnapRef } from "@/model";
 
 type Props = {
   entry: QueueEntry;
   total: number;
   allNames: string[];
   snapRef: SnapRef;
+  onTick: (progress: number) => void;
+  onLand: () => void;
 };
 
-export default function IntroSlide({ entry, total, allNames, snapRef }: Props) {
+export default function IntroSlide({
+  entry,
+  total,
+  allNames,
+  snapRef,
+  onTick,
+  onLand,
+}: Props) {
   const target = entry.participant.name;
   const [display, setDisplay] = useState("");
   const [landed, setLanded] = useState(false);
@@ -32,7 +39,7 @@ export default function IntroSlide({ entry, total, allNames, snapRef }: Props) {
       setDisplay(target);
       setLanded(true);
       snapRef.current = null;
-      land();
+      onLand();
     };
 
     if (pool.length <= 1) {
@@ -65,7 +72,7 @@ export default function IntroSlide({ entry, total, allNames, snapRef }: Props) {
       }
 
       const progress = i / sequence.length;
-      tick(progress);
+      onTick(progress);
       i++;
       timers.push(window.setTimeout(step, 55 + Math.pow(progress, 2) * 200));
     };
@@ -76,7 +83,7 @@ export default function IntroSlide({ entry, total, allNames, snapRef }: Props) {
       timers.forEach((id) => clearTimeout(id));
       if (!finished) snapRef.current = null;
     };
-  }, [pool, target, snapRef]);
+  }, [pool, target, snapRef, onTick, onLand]);
 
   return (
     <section className="flex h-full flex-col items-center justify-center px-8">

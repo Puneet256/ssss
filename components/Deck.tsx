@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import ProgressRail from "./ProgressRail";
-import Ornaments from "./Ornaments";
+import { Ornaments, ProgressLine } from "./Doodles";
 import ClueSlide from "./slides/ClueSlide";
 import FinaleSlide from "./slides/FinaleSlide";
 import GuessSlide from "./slides/GuessSlide";
@@ -10,25 +9,88 @@ import IntroSlide from "./slides/IntroSlide";
 import RevealSlide from "./slides/RevealSlide";
 import TitleSlide from "./slides/TitleSlide";
 import {
-  buildSlides,
-  isPermutation,
-  shuffle,
-  signatureOf,
-  validate,
-} from "@/lib/deck";
-import { setAudioEnabled } from "@/lib/sound";
-import type { Participant, SSSSData, Slide } from "@/lib/types";
+  clearProgress,
+  loadShow,
+  makeSlides,
+  readIndex,
+  readOrder,
+  saveProgress,
+  type Show,
+  type Slide,
+} from "@/model";
 
-const STATE_KEY = "ssss.deck.v1";
+/* ---------- sound: a tick while spinning, a chime when a name lands ---------- */
 
-type SavedState = {
-  signature: string;
-  order: string[];
-  index: number;
-};
+let audio: AudioContext | null = null;
+let audioOn = false;
+
+function context(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  if (!audio) {
+    const Ctor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!Ctor) return null;
+    audio = new Ctor();
+  }
+  if (audio.state === "suspended") void audio.resume();
+  return audio;
+}
+
+function enableSound(on: boolean) {
+  audioOn = on;
+  if (on) context();
+}
+
+function tick(progress: number) {
+  if (!audioOn) return;
+  const c = context();
+  if (!c) return;
+
+  const t = c.currentTime;
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+
+  osc.type = "square";
+  osc.frequency.setValueAtTime(1500 - progress * 500, t);
+  osc.frequency.exponentialRampToValueAtTime(620, t + 0.028);
+
+  const level = 0.02 + progress * 0.03;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(level, t + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+
+  osc.connect(gain).connect(c.destination);
+  osc.start(t);
+  osc.stop(t + 0.06);
+}
+
+function chime() {
+  if (!audioOn) return;
+  const c = context();
+  if (!c) return;
+
+  const t0 = c.currentTime;
+  [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+    const t = t0 + i * 0.075;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, t);
+
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.085, t + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+
+    osc.connect(gain).connect(c.destination);
+    osc.start(t);
+    osc.stop(t + 0.9);
+  });
+}
 
 function toggleFullscreen() {
-  if (typeof document === "undefined") return;
   if (document.fullscreenElement) {
     void document.exitFullscreen?.()?.catch(() => {});
   } else {
@@ -36,144 +98,60 @@ function toggleFullscreen() {
   }
 }
 
-function ErrorScreen({ message }: { message: string }) {
-  return (
-    <main className="flex h-dvh w-full items-center justify-center bg-ink px-8">
-      <div className="w-full max-w-xl border border-pom/50 p-8">
-        <p className="text-xs uppercase tracking-[0.3em] text-pom">
-          data.json problem
-        </p>
-        <h1 className="mt-4 font-display text-3xl text-cream">
-          The deck can&apos;t start
-        </h1>
-        <p className="mt-4 text-sm leading-relaxed text-cream/70">{message}</p>
-        <p className="mt-6 text-[0.6rem] uppercase tracking-[0.25em] text-cream/30">
-          Fix public/data.json and refresh
-        </p>
-      </div>
-    </main>
-  );
-}
-
 export default function Deck() {
-  const [data, setData] = useState<SSSSData | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [show, setShow] = useState<Show | null>(null);
   const [order, setOrder] = useState<string[] | null>(null);
   const [index, setIndex] = useState(0);
   const [sound, setSound] = useState(false);
 
   const snapRef = useRef<(() => void) | null>(null);
-  const maxIndexRef = useRef(0);
+  const endRef = useRef(0);
   const soundRef = useRef(false);
 
   useEffect(() => {
-    let cancelled = false;
+    let alive = true;
 
     (async () => {
-      try {
-        const response = await fetch("/data.json", { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error(
-            `Could not load /data.json (HTTP ${response.status}). Is the file in public/?`,
-          );
-        }
+      const data = await loadShow();
+      if (!alive) return;
 
-        const raw: unknown = await response.json();
-        if (cancelled) return;
+      const names = data.participants.map((p) => p.name);
+      const params = new URLSearchParams(window.location.search);
 
-        const result = validate(raw);
-        if (!result.ok) {
-          setError(result.error);
-          return;
-        }
-
-        const parsed = result.data;
-        const names = parsed.participants.map((p) => p.name);
-        const signature = signatureOf(parsed);
-        const params = new URLSearchParams(window.location.search);
-        const wantsReset = params.has("reset");
-
-        if (wantsReset) {
-          window.history.replaceState(null, "", window.location.pathname);
-        }
-
-        let saved: SavedState | null = null;
-        if (!wantsReset) {
-          try {
-            const stored = localStorage.getItem(STATE_KEY);
-            if (stored) saved = JSON.parse(stored) as SavedState;
-          } catch {
-            saved = null;
-          }
-        } else {
-          try {
-            localStorage.removeItem(STATE_KEY);
-          } catch {
-            /* ignore */
-          }
-        }
-
-        if (
-          saved &&
-          saved.signature === signature &&
-          isPermutation(saved.order, names)
-        ) {
-          setOrder(saved.order);
-          setIndex(Math.max(0, Math.floor(Number(saved.index) || 0)));
-        } else {
-          setOrder(shuffle(names));
-          setIndex(0);
-        }
-
-        setData(parsed);
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : "Could not load /data.json.",
-          );
-        }
+      if (params.has("reset")) {
+        window.history.replaceState(null, "", window.location.pathname);
+        clearProgress();
       }
-    })();
+
+      setShow(data);
+      setOrder(readOrder(names));
+      setIndex(readIndex());
+    })().catch((err) => console.error("Could not load /data.json", err));
 
     return () => {
-      cancelled = true;
+      alive = false;
     };
   }, []);
 
-  const slides = useMemo<Slide[] | null>(() => {
-    if (!data || !order) return null;
-    const byName = new Map(data.participants.map((p) => [p.name, p]));
-    const queue = order
-      .map((name) => byName.get(name))
-      .filter((p): p is Participant => p !== undefined);
-    if (queue.length === 0) return null;
-    return buildSlides(data, queue);
-  }, [data, order]);
+  const slides = useMemo<Slide[] | null>(
+    () => (show && order ? makeSlides(show, order) : null),
+    [show, order],
+  );
 
   const allNames = useMemo(
-    () => data?.participants.map((p) => p.name) ?? [],
-    [data],
+    () => show?.participants.map((p) => p.name) ?? [],
+    [show],
   );
 
   useEffect(() => {
-    maxIndexRef.current = slides ? slides.length - 1 : 0;
+    endRef.current = slides ? slides.length - 1 : 0;
   }, [slides]);
 
-  // Keep the running order and position across refreshes.
+  // Pick up where the last refresh left off.
   useEffect(() => {
-    if (!data || !order || !slides) return;
-    const clamped = Math.min(index, slides.length - 1);
-    const payload: SavedState = {
-      signature: signatureOf(data),
-      order,
-      index: clamped,
-    };
-    try {
-      localStorage.setItem(STATE_KEY, JSON.stringify(payload));
-    } catch {
-      /* ignore */
-    }
-  }, [data, order, slides, index]);
+    if (!order || !slides) return;
+    saveProgress(order, Math.min(index, slides.length - 1));
+  }, [order, slides, index]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -196,7 +174,7 @@ export default function Deck() {
           snap();
           return;
         }
-        setIndex((i) => Math.min(i + 1, maxIndexRef.current));
+        setIndex((i) => Math.min(i + 1, endRef.current));
         return;
       }
 
@@ -229,7 +207,7 @@ export default function Deck() {
       if (key === "m" || key === "M") {
         soundRef.current = !soundRef.current;
         setSound(soundRef.current);
-        setAudioEnabled(soundRef.current);
+        enableSound(soundRef.current);
         return;
       }
 
@@ -249,9 +227,7 @@ export default function Deck() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [slides]);
 
-  if (error) return <ErrorScreen message={error} />;
-
-  if (!data || !slides) {
+  if (!show || !slides) {
     return <main className="h-dvh w-full bg-ink" />;
   }
 
@@ -267,9 +243,11 @@ export default function Deck() {
         return (
           <IntroSlide
             entry={current.entry}
-            total={data.participants.length}
+            total={show.participants.length}
             allNames={allNames}
             snapRef={snapRef}
+            onTick={tick}
+            onLand={chime}
           />
         );
       case "clue":
@@ -279,7 +257,7 @@ export default function Deck() {
       case "reveal":
         return <RevealSlide entry={current.entry} />;
       case "finale":
-        return <FinaleSlide event={data.event} />;
+        return <FinaleSlide event={show.event} />;
     }
   };
 
@@ -291,7 +269,7 @@ export default function Deck() {
         {renderSlide(slide)}
       </div>
 
-      <ProgressRail value={progress} />
+      <ProgressLine value={progress} />
 
       <div className="pointer-events-none absolute inset-x-0 bottom-7 z-30 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 px-6 text-[0.55rem] uppercase tracking-[0.22em] text-cream/20">
         <span>Enter — next</span>

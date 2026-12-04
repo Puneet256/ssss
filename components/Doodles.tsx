@@ -1,4 +1,8 @@
-/** Static gold line-art Christmas ornaments framing the deck. */
+"use client";
+
+import { useMemo } from "react";
+
+/* ---------- static line art ---------- */
 
 function PineSprig({ className }: { className?: string }) {
   return (
@@ -89,7 +93,7 @@ function Star({ className }: { className?: string }) {
   );
 }
 
-export function Snowflake({ className }: { className?: string }) {
+function Snowflake({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 100 100"
@@ -114,7 +118,7 @@ export function Snowflake({ className }: { className?: string }) {
   );
 }
 
-export default function Ornaments() {
+export function Ornaments() {
   return (
     <div
       aria-hidden="true"
@@ -128,6 +132,79 @@ export default function Ornaments() {
 
       <Snowflake className="absolute right-14 bottom-24 h-11 w-11 text-gold/20" />
       <Star className="absolute right-10 top-1/2 h-5 w-5 text-gold/35" />
+    </div>
+  );
+}
+
+/* ---------- falling snow ---------- */
+
+function mulberry32(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+type Flake = {
+  left: number;
+  size: number;
+  duration: number;
+  delay: number;
+  sway: number;
+  opacity: number;
+};
+
+export function FallingSnow({ count = 18 }: { count?: number }) {
+  const flakes = useMemo<Flake[]>(() => {
+    const rand = mulberry32(231223);
+    return Array.from({ length: count }, () => ({
+      left: rand() * 100,
+      size: 10 + rand() * 16,
+      duration: 15 + rand() * 13,
+      delay: rand() * 20,
+      sway: (rand() - 0.5) * 70,
+      opacity: 0.3 + rand() * 0.3,
+    }));
+  }, [count]);
+
+  return (
+    <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+      {flakes.map((flake, i) => (
+        <span
+          key={i}
+          className="absolute top-0 text-gold-bright"
+          style={
+            {
+              left: `${flake.left}%`,
+              width: `${flake.size}px`,
+              height: `${flake.size}px`,
+              animation: `fallGold ${flake.duration}s linear infinite`,
+              animationDelay: `-${flake.delay}s`,
+              "--sway": `${flake.sway}px`,
+              "--flake-o": flake.opacity,
+            } as React.CSSProperties
+          }
+        >
+          <Snowflake className="h-full w-full" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- progress line ---------- */
+
+export function ProgressLine({ value }: { value: number }) {
+  const pct = Math.max(0, Math.min(1, value)) * 100;
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center pb-4">
+      <div className="h-px w-[min(70vw,48rem)] bg-gold/15">
+        <div className="h-px bg-gold/70" style={{ width: `${pct}%` }} />
+      </div>
     </div>
   );
 }

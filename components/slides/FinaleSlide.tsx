@@ -1,6 +1,6 @@
-import type { EventInfo } from "@/lib/types";
+import type { Show } from "@/model";
 
-export default function FinaleSlide({ event }: { event: EventInfo }) {
+export default function FinaleSlide({ event }: { event: Show["event"] }) {
   return (
     <section className="flex h-full flex-col items-center justify-center px-8 text-center">
       <p className="text-xs uppercase tracking-[0.3em] text-brass">
