@@ -10,22 +10,33 @@ export default function ClueSlide({
   clueIndex: number;
 }) {
   const clues = entry.participant.clues;
+  const isPrompt = clueIndex === clues.length;
+  const shown = isPrompt ? clues : clues.slice(0, clueIndex);
 
   return (
-    <section className="mx-auto flex h-full w-full max-w-[min(92vw,60rem)] flex-col justify-center px-4">
+    <section
+      className={
+        "mx-auto flex h-full w-full max-w-[min(92vw,60rem)] flex-col justify-center px-4 " +
+        (isPrompt ? "-translate-y-6" : "")
+      }
+    >
       <div className="flex items-baseline justify-between border-b border-gold/20 pb-4">
-        <span className="text-xs uppercase tracking-[0.3em] text-brass">
-          Round {entry.round}
-        </span>
         <span className="text-xs uppercase tracking-[0.3em] text-cream/50">
-          For {entry.participant.name}
+          Santee - {entry.participant.name}
         </span>
+
+        <h4 className="mt-6 font-display text-[clamp(0.9rem,2vw,3.8rem)] text-cream">
+        Who is your <span className="text-pom">Santa</span>?
+      </h4>
       </div>
 
-      {clueIndex > 0 && (
+      {shown.length > 0 && (
         <div className="mt-8 flex flex-col gap-4">
-          {clues.slice(0, clueIndex).map((clue, i) => (
-            <p key={i} className="text-[clamp(0.85rem,1.4vw,1.1rem)] text-cream/40">
+          {shown.map((clue, i) => (
+            <p
+              key={i}
+              className="text-[clamp(0.85rem,1.4vw,1.1rem)] text-white/60"
+            >
               <span className="mr-3 text-brass">{i + 1}.</span>
               {clue}
             </p>
@@ -33,14 +44,20 @@ export default function ClueSlide({
         </div>
       )}
 
-      <div className={clueIndex > 0 ? "mt-8" : "mt-12"}>
-        <p className="text-xs uppercase tracking-[0.3em] text-brass">
-          Clue {clueIndex + 1} of 3 · {LABELS[clueIndex]}
+      {isPrompt ? (
+        <p className="mt-12 text-center font-display text-[clamp(1.5rem,3.2vw,2.7rem)] leading-snug text-gold">
+          Time to guess
         </p>
-        <p className="mt-4 font-display text-[clamp(1.5rem,3.2vw,2.7rem)] leading-snug text-cream">
-          {clues[clueIndex]}
-        </p>
-      </div>
+      ) : (
+        <div className={clueIndex > 0 ? "mt-8" : "mt-12"}>
+          <p className="text-xs uppercase tracking-[0.3em] text-brass">
+            Clue #{clueIndex + 1}
+          </p>
+          <p className="mt-4 font-display text-[clamp(1.5rem,3.2vw,2.7rem)] leading-snug text-cream">
+            {clues[clueIndex]}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

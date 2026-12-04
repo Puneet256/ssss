@@ -2,24 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { shuffle, type QueueEntry, type SnapRef } from "@/model";
+import { FallingSnow } from "../Doodles";
 
 type Props = {
   entry: QueueEntry;
-  total: number;
   allNames: string[];
   snapRef: SnapRef;
-  onTick: (progress: number) => void;
-  onLand: () => void;
 };
 
-export default function IntroSlide({
-  entry,
-  total,
-  allNames,
-  snapRef,
-  onTick,
-  onLand,
-}: Props) {
+export default function IntroSlide({ entry, allNames, snapRef }: Props) {
   const target = entry.participant.name;
   const [display, setDisplay] = useState("");
   const [landed, setLanded] = useState(false);
@@ -39,7 +30,6 @@ export default function IntroSlide({
       setDisplay(target);
       setLanded(true);
       snapRef.current = null;
-      onLand();
     };
 
     if (pool.length <= 1) {
@@ -72,7 +62,6 @@ export default function IntroSlide({
       }
 
       const progress = i / sequence.length;
-      onTick(progress);
       i++;
       timers.push(window.setTimeout(step, 55 + Math.pow(progress, 2) * 200));
     };
@@ -83,14 +72,12 @@ export default function IntroSlide({
       timers.forEach((id) => clearTimeout(id));
       if (!finished) snapRef.current = null;
     };
-  }, [pool, target, snapRef, onTick, onLand]);
+  }, [pool, target, snapRef]);
 
   return (
     <section className="flex h-full flex-col items-center justify-center px-8">
-      <p className="text-xs uppercase tracking-[0.3em] text-brass">
-        Round {entry.round} of {total}
-      </p>
-
+            <FallingSnow />
+      
       <p className="mt-8 text-sm uppercase tracking-[0.3em] text-cream/60">
         A gift for
       </p>
@@ -109,12 +96,6 @@ export default function IntroSlide({
       <p className="mt-6 text-[0.65rem] uppercase tracking-[0.25em] text-brass">
         {landed ? "Enter for clue one" : "Picking…"}
       </p>
-
-      {entry.previous.length > 0 && (
-        <p className="mt-10 max-w-[80vw] text-center text-[0.65rem] uppercase tracking-[0.2em] text-cream/25">
-          Already gifted: {entry.previous.join(" · ")}
-        </p>
-      )}
     </section>
   );
 }

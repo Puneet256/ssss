@@ -34,7 +34,6 @@ export type Slide =
   | { kind: "title" }
   | { kind: "intro"; entry: QueueEntry }
   | { kind: "clue"; entry: QueueEntry; clueIndex: number }
-  | { kind: "guess"; entry: QueueEntry }
   | { kind: "reveal"; entry: QueueEntry }
   | { kind: "finale" };
 
@@ -103,7 +102,7 @@ export function makeSlides(show: Show, order: string[]): Slide[] {
     slides.push({ kind: "clue", entry, clueIndex: 0 });
     slides.push({ kind: "clue", entry, clueIndex: 1 });
     slides.push({ kind: "clue", entry, clueIndex: 2 });
-    slides.push({ kind: "guess", entry });
+    slides.push({ kind: "clue", entry, clueIndex: 3 });
     slides.push({ kind: "reveal", entry });
     previous.push(participant.name);
   });

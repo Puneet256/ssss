@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Ornaments, ProgressLine } from "./Doodles";
 import ClueSlide from "./slides/ClueSlide";
 import FinaleSlide from "./slides/FinaleSlide";
-import GuessSlide from "./slides/GuessSlide";
 import IntroSlide from "./slides/IntroSlide";
 import RevealSlide from "./slides/RevealSlide";
 import TitleSlide from "./slides/TitleSlide";
@@ -19,94 +18,18 @@ import {
   type Slide,
 } from "@/model";
 
-/* ---------- sound: a tick while spinning, a chime when a name lands ---------- */
-
-let audio: AudioContext | null = null;
-let audioOn = false;
-
-function context(): AudioContext | null {
-  if (typeof window === "undefined") return null;
-  if (!audio) {
-    const Ctor =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!Ctor) return null;
-    audio = new Ctor();
-  }
-  if (audio.state === "suspended") void audio.resume();
-  return audio;
-}
-
-function enableSound(on: boolean) {
-  audioOn = on;
-  if (on) context();
-}
-
-function tick(progress: number) {
-  if (!audioOn) return;
-  const c = context();
-  if (!c) return;
-
-  const t = c.currentTime;
-  const osc = c.createOscillator();
-  const gain = c.createGain();
-
-  osc.type = "square";
-  osc.frequency.setValueAtTime(1500 - progress * 500, t);
-  osc.frequency.exponentialRampToValueAtTime(620, t + 0.028);
-
-  const level = 0.02 + progress * 0.03;
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(level, t + 0.004);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
-
-  osc.connect(gain).connect(c.destination);
-  osc.start(t);
-  osc.stop(t + 0.06);
-}
-
-function chime() {
-  if (!audioOn) return;
-  const c = context();
-  if (!c) return;
-
-  const t0 = c.currentTime;
-  [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-    const t = t0 + i * 0.075;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, t);
-
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.085, t + 0.018);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
-
-    osc.connect(gain).connect(c.destination);
-    osc.start(t);
-    osc.stop(t + 0.9);
-  });
-}
-
 function toggleFullscreen() {
-  if (document.fullscreenElement) {
-    void document.exitFullscreen?.()?.catch(() => {});
-  } else {
-    void document.documentElement.requestFullscreen?.()?.catch(() => {});
-  }
+  if (document.fullscreenElement) void document.exitFullscreen?.()?.catch(() => {});
+  else void document.documentElement.requestFullscreen?.()?.catch(() => {});
 }
 
 export default function Deck() {
   const [show, setShow] = useState<Show | null>(null);
   const [order, setOrder] = useState<string[] | null>(null);
   const [index, setIndex] = useState(0);
-  const [sound, setSound] = useState(false);
 
   const snapRef = useRef<(() => void) | null>(null);
   const endRef = useRef(0);
-  const soundRef = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -195,19 +118,12 @@ export default function Deck() {
         setIndex((i) => {
           const current = slides?.[i];
           if (!current) return i;
-          if (current.kind !== "clue" && current.kind !== "guess") return i;
+          if (current.kind !== "clue") return i;
           const reveal = slides!.findIndex(
             (s) => s.kind === "reveal" && s.entry === current.entry,
           );
           return reveal >= 0 ? reveal : i;
         });
-        return;
-      }
-
-      if (key === "m" || key === "M") {
-        soundRef.current = !soundRef.current;
-        setSound(soundRef.current);
-        enableSound(soundRef.current);
         return;
       }
 
@@ -243,21 +159,16 @@ export default function Deck() {
         return (
           <IntroSlide
             entry={current.entry}
-            total={show.participants.length}
             allNames={allNames}
             snapRef={snapRef}
-            onTick={tick}
-            onLand={chime}
           />
         );
       case "clue":
         return <ClueSlide entry={current.entry} clueIndex={current.clueIndex} />;
-      case "guess":
-        return <GuessSlide entry={current.entry} />;
       case "reveal":
         return <RevealSlide entry={current.entry} />;
       case "finale":
-        return <FinaleSlide event={show.event} />;
+        return <FinaleSlide />;
     }
   };
 
@@ -275,7 +186,6 @@ export default function Deck() {
         <span>Enter — next</span>
         <span>← — back</span>
         <span>G — skip to reveal</span>
-        <span>M — sound{sound ? " on" : ""}</span>
         <span>F — fullscreen</span>
       </div>
     </main>

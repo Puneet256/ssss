@@ -19,7 +19,7 @@ Each person gets six slides:
 | Clue one | The vague one |
 | Clue two | Getting warmer — earlier clues stay on screen, dimmed |
 | Clue three | The dead giveaway |
-| The guess | All three clues, one question: who is your Santa? |
+| Time to guess | All three clues dim, plus a gold prompt on the same screen |
 | The reveal | The Santa's name, in gold |
 
 Nobody is picked twice — the spin only draws from the people still to come.
@@ -82,8 +82,7 @@ The reveal order is shuffled in the browser on first load and kept in
 | --- | --- |
 | `Enter` / `Space` / `→` | Next slide |
 | `←` / `Backspace` | Back one slide |
-| `G` | Someone guessed early — skip to this round's reveal |
-| `M` | Sound on / off (off by default) |
+| `G` | Someone guessed early - skip to this round's reveal |
 | `F` | Fullscreen |
 | `Home` | Back to the title |
 
@@ -96,7 +95,7 @@ It's split roughly model / view / controller, without much ceremony:
 ```
 model.ts                 types, shuffle, localStorage, slide building
 components/
-  Deck.tsx               controller: loading, keys, sound, slide switching
+  Deck.tsx               controller: loading, keys, slide switching
   Doodles.tsx            line art, falling snow, progress line
   slides/                one component per slide type
 app/
@@ -107,8 +106,8 @@ public/data.json         the script
 ```
 
 `model.ts` builds one flat list of slides up front, so the controller only has
-to render `slides[index]`. Sound is a few lines of WebAudio — no audio files.
-The art is inline SVG, so there are no image assets to lose.
+to render `slides[index]`. The art is inline SVG, so there are no image assets
+to lose.
 
 ## Screenshots
 
