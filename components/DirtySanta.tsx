@@ -16,7 +16,7 @@ export default function DirtySanta({
           </h1>
 
           <p className="mt-8 max-w-[34rem] text-[clamp(0.95rem,1.6vw,1.2rem)] text-cream/70">
-            'Tis the season to be questionable.
+            &apos;Tis the season to be questionable.
           </p>
 
           <p className="mt-10 text-[0.65rem] uppercase tracking-[0.3em] text-cream/45">
