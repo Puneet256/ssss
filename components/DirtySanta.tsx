@@ -5,31 +5,31 @@ export default function DirtySanta({
 }) {
   return (
     <section className="flex h-full flex-col items-center justify-center px-8 text-center">
-      <p className="text-[0.65rem] uppercase tracking-[0.45em] text-pom">
+      <span className="-rotate-2 border border-naughty/45 px-3 py-1 text-[0.55rem] uppercase tracking-[0.4em] text-naughty">
         Off the list
-      </p>
+      </span>
 
       {stage === "invite" ? (
         <>
-          <h1 className="mt-5 font-display text-[clamp(2rem,5.6vw,4.6rem)] leading-none text-gold">
+          <h1 className="mt-6 font-display text-[clamp(2rem,5.6vw,4.6rem)] leading-none text-gold-bright">
             It&apos;s Dirty Santa time
           </h1>
 
-          <p className="mt-8 max-w-[34rem] text-[clamp(0.95rem,1.6vw,1.2rem)] text-cream/60">
+          <p className="mt-8 max-w-[34rem] text-[clamp(0.95rem,1.6vw,1.2rem)] text-cream/70">
             No order. No names. Decide it in the room.
           </p>
 
-          <p className="mt-10 text-[0.65rem] uppercase tracking-[0.3em] text-brass">
+          <p className="mt-10 text-[0.65rem] uppercase tracking-[0.3em] text-cream/45">
             Enter when the gift is handed over
           </p>
         </>
       ) : (
         <>
-          <h1 className="mt-5 font-display text-[clamp(2rem,5.6vw,4.6rem)] leading-none text-gold">
+          <h1 className="mt-6 font-display text-[clamp(2rem,5.6vw,4.6rem)] leading-none text-gold-bright">
             Thank you, Dirty Santa
           </h1>
 
-          <p className="mt-12 text-[0.65rem] uppercase tracking-[0.3em] text-brass">
+          <p className="mt-12 text-[0.65rem] uppercase tracking-[0.3em] text-cream/45">
             Enter — back to the list
           </p>
         </>
