@@ -44,8 +44,8 @@ Everything lives in [`public/data.json`](public/data.json). Edit it and refresh
   "event": {
     "title": "SSSS Extravaganza",
     "subtitle": "Three Clues. One Santa.",
-    "date": "23 December",
-    "venue": "Khar Social",
+    "date": "16 December",
+    "venue": "Studio Airbound",
     "host": "Punelf",
     "budget": "₹500–₹1,000",
     "tagline": "What Santa knows, Santa keeps secret."
@@ -64,7 +64,9 @@ Everything lives in [`public/data.json`](public/data.json). Edit it and refresh
 }
 ```
 
-- `santa` is the person **giving** the gift to this participant.
+- `santa` is the person **giving** the gift to this participant. It is shown
+  large on the reveal, so leave it as `""` until the draw is done — a blank
+  `santa` reveals an empty screen rather than an error.
 - Each participant needs exactly three clues.
 - Names must be unique, and nobody can be their own Santa.
 
