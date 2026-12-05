@@ -83,10 +83,24 @@ The reveal order is shuffled in the browser on first load and kept in
 | `Enter` / `Space` / `→` | Next slide |
 | `←` / `Backspace` | Back one slide |
 | `G` | Someone guessed early - skip to this round's reveal |
+| `Z` | Pause for a Dirty Santa interjection |
+| `Esc` | Back to the show while Dirty Santa is open |
 | `F` | Fullscreen |
 | `Home` | Back to the title |
 
 Enter during the name spin snaps straight to the result.
+
+## Dirty Santa
+
+The gag-gift bit is off the script, so it isn't a slide. Press `Z` on any slide
+and the deck pauses on a wine-coloured interjection:
+
+`It's Dirty Santa time` → `Enter` → `Thank you, Dirty Santa` → `Enter` → back
+to the exact slide you left.
+
+No gifter or giftee is shown — sort that out in the room. Trigger it as many
+times as you need. `Esc` bails out immediately, and `Z` is deliberately left off
+the on-screen hints so it stays a surprise.
 
 ## How it's put together
 
@@ -96,6 +110,7 @@ It's split roughly model / view / controller, without much ceremony:
 model.ts                 types, shuffle, localStorage, slide building
 components/
   Deck.tsx               controller: loading, keys, slide switching
+  DirtySanta.tsx         the off-script interjection
   Doodles.tsx            line art, falling snow, progress line
   slides/                one component per slide type
 app/

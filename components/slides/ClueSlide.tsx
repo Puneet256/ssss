@@ -1,7 +1,5 @@
 import type { QueueEntry } from "@/model";
 
-const LABELS = ["The vague one", "Getting warmer", "The dead giveaway"];
-
 export default function ClueSlide({
   entry,
   clueIndex,

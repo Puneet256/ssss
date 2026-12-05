@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Ornaments, ProgressLine } from "./Doodles";
+import DirtySanta from "./DirtySanta";
 import ClueSlide from "./slides/ClueSlide";
 import FinaleSlide from "./slides/FinaleSlide";
 import IntroSlide from "./slides/IntroSlide";
@@ -23,10 +24,13 @@ function toggleFullscreen() {
   else void document.documentElement.requestFullscreen?.()?.catch(() => {});
 }
 
+type DirtyStage = "invite" | "thanks";
+
 export default function Deck() {
   const [show, setShow] = useState<Show | null>(null);
   const [order, setOrder] = useState<string[] | null>(null);
   const [index, setIndex] = useState(0);
+  const [dirty, setDirty] = useState<DirtyStage | null>(null);
 
   const snapRef = useRef<(() => void) | null>(null);
   const endRef = useRef(0);
@@ -79,17 +83,44 @@ export default function Deck() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.repeat) return;
 
       const key = event.key;
-
-      if (
+      const next =
         key === "Enter" ||
         key === " " ||
         key === "Spacebar" ||
         key === "ArrowRight" ||
         key === "ArrowDown" ||
-        key === "PageDown"
-      ) {
+        key === "PageDown";
+
+      // Dirty Santa owns the keyboard while it's on screen.
+      if (dirty) {
+        if (next) {
+          event.preventDefault();
+          setDirty((stage) => (stage === "invite" ? "thanks" : null));
+          return;
+        }
+        if (key === "Escape") {
+          event.preventDefault();
+          setDirty(null);
+          return;
+        }
+        if (key === "f" || key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        }
+        return;
+      }
+
+      if (key === "z" || key === "Z") {
+        if (!slides) return;
+        event.preventDefault();
+        setDirty("invite");
+        return;
+      }
+
+      if (next) {
         event.preventDefault();
         const snap = snapRef.current;
         if (snap) {
@@ -141,7 +172,7 @@ export default function Deck() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [slides]);
+  }, [slides, dirty]);
 
   if (!show || !slides) {
     return <main className="h-dvh w-full bg-ink" />;
@@ -173,21 +204,43 @@ export default function Deck() {
   };
 
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-ink">
+    <main
+      className={
+        "relative h-dvh w-full overflow-hidden " +
+        (dirty ? "bg-wine" : "bg-ink")
+      }
+    >
       <Ornaments />
 
-      <div key={safeIndex} className="relative z-10 h-full w-full">
+      <div
+        key={safeIndex}
+        className={
+          "relative z-10 h-full w-full" + (dirty ? " invisible" : "")
+        }
+      >
         {renderSlide(slide)}
       </div>
 
-      <ProgressLine value={progress} />
+      {dirty && (
+        <div className="absolute inset-0 z-10">
+          <DirtySanta stage={dirty} />
+        </div>
+      )}
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-7 z-30 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 px-6 text-[0.55rem] uppercase tracking-[0.22em] text-cream/20">
-        <span>Enter — next</span>
-        <span>← — back</span>
-        <span>G — skip to reveal</span>
-        <span>F — fullscreen</span>
-      </div>
+      {!dirty && <ProgressLine value={progress} />}
+
+      {dirty ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-7 z-30 flex justify-center px-6 text-[0.55rem] uppercase tracking-[0.22em] text-cream/20">
+          <span>Esc — back to the show</span>
+        </div>
+      ) : (
+        <div className="pointer-events-none absolute inset-x-0 bottom-7 z-30 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 px-6 text-[0.55rem] uppercase tracking-[0.22em] text-cream/20">
+          <span>Enter — next</span>
+          <span>← — back</span>
+          <span>G — skip to reveal</span>
+          <span>F — fullscreen</span>
+        </div>
+      )}
     </main>
   );
 }
