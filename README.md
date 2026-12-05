@@ -64,9 +64,13 @@ Everything lives in [`public/data.json`](public/data.json). Edit it and refresh
 }
 ```
 
-- `santa` is the person **giving** the gift to this participant. It is shown
-  large on the reveal, so leave it as `""` until the draw is done — a blank
-  `santa` reveals an empty screen rather than an error.
+- `santa` is the person **giving** the gift to this participant. The room
+  guesses that name from **the Santa's** three clues, not the Santee's, so each
+  round shows the clues belonging to `santa`.
+- Fill in every `santa` once the real draw is done. Until then, if all of them
+  are blank the deck draws a random one at load time — nobody gets themselves,
+  everyone gives once — and remembers it in `localStorage` (`ssss.santas`) so a
+  refresh doesn't change the answer mid-show. Adding `?reset` draws again.
 - Each participant needs exactly three clues.
 - Names must be unique, and nobody can be their own Santa.
 

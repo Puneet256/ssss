@@ -7,7 +7,8 @@ export default function ClueSlide({
   entry: QueueEntry;
   clueIndex: number;
 }) {
-  const clues = entry.participant.clues;
+  // The room is guessing the Santa, so these are the Santa's answers.
+  const clues = entry.santa.clues;
   const isPrompt = clueIndex === clues.length;
   const shown = isPrompt ? clues : clues.slice(0, clueIndex);
 

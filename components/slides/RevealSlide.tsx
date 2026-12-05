@@ -8,7 +8,7 @@ export default function RevealSlide({ entry }: { entry: QueueEntry }) {
       </p>
 
       <h2 className="mt-5 font-display text-[clamp(2.8rem,10vw,7rem)] leading-none text-gold">
-        {entry.participant.santa}
+        {entry.santa.name}
       </h2>
     </section>
   );

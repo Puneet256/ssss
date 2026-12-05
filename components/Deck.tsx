@@ -14,6 +14,7 @@ import {
   makeSlides,
   readIndex,
   readOrder,
+  resolveSantas,
   saveProgress,
   type Show,
   type Slide,
@@ -29,6 +30,7 @@ type DirtyStage = "invite" | "thanks";
 export default function Deck() {
   const [show, setShow] = useState<Show | null>(null);
   const [order, setOrder] = useState<string[] | null>(null);
+  const [santas, setSantas] = useState<Record<string, string> | null>(null);
   const [index, setIndex] = useState(0);
   const [dirty, setDirty] = useState<DirtyStage | null>(null);
 
@@ -52,6 +54,7 @@ export default function Deck() {
 
       setShow(data);
       setOrder(readOrder(names));
+      setSantas(resolveSantas(data.participants));
       setIndex(readIndex());
     })().catch((err) => console.error("Could not load /data.json", err));
 
@@ -61,8 +64,9 @@ export default function Deck() {
   }, []);
 
   const slides = useMemo<Slide[] | null>(
-    () => (show && order ? makeSlides(show, order) : null),
-    [show, order],
+    () =>
+      show && order && santas ? makeSlides(show, order, santas) : null,
+    [show, order, santas],
   );
 
   const allNames = useMemo(
