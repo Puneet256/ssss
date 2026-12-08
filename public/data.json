@@ -10,35 +10,44 @@
   },
   "participants": [
     {
-      "name": "Puneet Verma",
-      "santa": "",
+      "name": "Abhishek Majumdar",
+      "santa": "Anmol Chhabra",
       "clues": [
-        "I have a weakness for things that were probably cooler last century, like vinyls, rock music and classic cars",
-        "I have a soft spot for live music, karaoke and making noise in general.",
-        "I'm not technically in charge of anything here, but somehow I keep ending up organising things."
+        "My journey is like the Magi because like them, I too travel from far and wide to attend class",
+        "More people probably know me by face than by name.",
+        "And yes, I do ask a lot of questions"
       ]
     },
     {
-      "name": "Pooja Dedhia",
-      "santa": "",
+      "name": "Ahla Matra",
+      "santa": "Puneet Verma",
       "clues": [
-        "I give great food recommendations",
-        "I have moved cities for work",
-        "I have too many cats"
+        "Looks like could kill you, is a cinnamon roll (aka afflicted by a bad case of RBF)",
+        "A newcomer, a 6 month old infant to lindy",
+        "Love to be a Kill Joy"
       ]
     },
     {
-      "name": "Shamir Joseph",
-      "santa": "",
+      "name": "Anmol Chhabra",
+      "santa": "Sejal Selwadiya",
       "clues": [
-        "I only eat food at the socials AFTER the dancing has stopped... Maximizing Dancing time!",
-        "I always try to catch a Lindy Hop Social whenever I'm traveling for work outside India",
-        "I'm almost always am the last to the leave the social... Literally closing the door with Sam & Preksha"
+        "I'm often tardy",
+        "Sam and I share a fondness for Old Street cafe",
+        "I've taken my passion for cooking a little too far!"
+      ]
+    },
+    {
+      "name": "Anu",
+      "santa": "Rishabh Saraogi",
+      "clues": [
+        "Level three and yet an inflexible newbie!",
+        "A hairy tale of silver and curl - that's how you'll spot this girl",
+        "Blue Pencil is where you'll find me most times, earning my living in nickels and dimes"
       ]
     },
     {
       "name": "Asish Keshri",
-      "santa": "",
+      "santa": "Prekshaa Pahuja",
       "clues": [
         "I like hindi and urdu poetry",
         "I tend to forgot remembering things and events including socials",
@@ -46,44 +55,26 @@
       ]
     },
     {
-      "name": "Namrata Deshpande",
-      "santa": "",
+      "name": "Belinda Jones",
+      "santa": "Ahla Matra",
       "clues": [
-        "I love dogs",
-        "I like to travel",
-        "I need my beauty sleep"
+        "I'm a hobbyist of all trades",
+        "I have been assistant to our lindy hop instructors",
+        "I don't need to tiptoe to reach the topshelf"
       ]
     },
     {
-      "name": "Dhruv Anand",
-      "santa": "",
+      "name": "Chetan Shah",
+      "santa": "Pooja Dedhia",
       "clues": [
-        "My \"favorite\" step is the Sugar Push",
-        "I love ice",
-        "I do swing dancing from coast to coast"
-      ]
-    },
-    {
-      "name": "Tanuj khandelwal",
-      "santa": "",
-      "clues": [
-        "JOMO over FOMO",
-        "I like to take Lindy to new heights, literally !",
-        "Give me fresh air, green trails and a little adventure and I'm a happy person."
-      ]
-    },
-    {
-      "name": "Karishma Singh",
-      "santa": "",
-      "clues": [
-        "I have a love for pretty wings and cute things.",
-        "I've been a part of most of the group choreographies",
-        "My hair is almost always a topic of conversation"
+        "Solo jazz and I are still negotiating our relationship. 🔥",
+        "Will travel miles for music, chemistry and a few dance-floor crushes! 😉",
+        "My glasses and I are in a long-distance relationship. I keep losing them everywhere! 🤓"
       ]
     },
     {
       "name": "Clyde DSouza",
-      "santa": "",
+      "santa": "Nayana Dasgupta",
       "clues": [
         "Can juggle",
         "Spin yarns for living",
@@ -91,8 +82,53 @@
       ]
     },
     {
+      "name": "Dhruv Anand",
+      "santa": "Gopal Chakraborty",
+      "clues": [
+        "My \"favorite\" step is the Sugar Push",
+        "I love ice",
+        "I do swing dancing from coast to coast"
+      ]
+    },
+    {
+      "name": "Gopal Chakraborty",
+      "santa": "Rashi Sunil Nichani",
+      "clues": [
+        "I loke to lock myself in my room for days",
+        "I travel to delhi regularly for events",
+        "I was Ben10 during halloween"
+      ]
+    },
+    {
+      "name": "Jarvis",
+      "santa": "Asish Keshri",
+      "clues": [
+        "Aside from swing jazz, I seldom listen to different music types ranging from popular opera, classical, russian folk, rock, game and anime music.",
+        "LIIT is a fulfilling drink",
+        "Overshirts"
+      ]
+    },
+    {
+      "name": "Karishma Singh",
+      "santa": "Tanuj Khandelwal",
+      "clues": [
+        "I have a love for pretty wings and cute things.",
+        "I've been a part of most of the group choreographies",
+        "My hair is almost always a topic of conversation"
+      ]
+    },
+    {
+      "name": "Namrata Deshpande",
+      "santa": "Karishma Singh",
+      "clues": [
+        "I love dogs",
+        "I like to travel",
+        "I need my beauty sleep"
+      ]
+    },
+    {
       "name": "Nayana Dasgupta",
-      "santa": "",
+      "santa": "Namrata Deshpande",
       "clues": [
         "I rarely end up coming for socials but when I do, I stay till late.",
         "I am not the only one of my name (but I am not a Pooja or a Pallavi).",
@@ -101,7 +137,7 @@
     },
     {
       "name": "Neti Ranjan",
-      "santa": "",
+      "santa": "Belinda Jones",
       "clues": [
         "I'll always order fryums for the table at post class dinner",
         "I hate other people singing. No karaoke for me thanks.",
@@ -109,12 +145,120 @@
       ]
     },
     {
+      "name": "Pooja Dedhia",
+      "santa": "Siddartha N",
+      "clues": [
+        "I give great food recommendations",
+        "I have moved cities for work",
+        "I have too many cats"
+      ]
+    },
+    {
+      "name": "Prekshaa Pahuja",
+      "santa": "Abhishek Majumdar",
+      "clues": [
+        "I have hitchhiked in Bombay for short distances",
+        "I have fallen in gutters three times in my life/ I don't believe in bananas and balloons (don't bring them near me)",
+        "You'll see me in class almost every Sunday, because I keep doing the same thing to get better"
+      ]
+    },
+    {
+      "name": "Puneet Verma",
+      "santa": "Clyde DSouza",
+      "clues": [
+        "I have a weakness for things that were probably cooler last century, like vinyls, rock music and classic cars",
+        "I have a soft spot for live music, karaoke and making noise in general.",
+        "I'm not technically in charge of anything here, but somehow I keep ending up organising things."
+      ]
+    },
+    {
+      "name": "Rashi Sunil Nichani",
+      "santa": "Chetan Shah",
+      "clues": [
+        "I love travelling, eating good food and exploring new places.",
+        "I'm always clicking pictures and making videos.",
+        "I'm a content creator and I live in Bandra."
+      ]
+    },
+    {
       "name": "Rishabh Saraogi",
-      "santa": "",
+      "santa": "Shamir Joseph",
       "clues": [
         "I run on black coffee by day and tequila by weekend.",
         "I own more sneakers than I'd like to admit, and I'm still always eyeing the next pair.",
         "If it has mint in it, I'll probably order it, and that's how I got my nickname."
+      ]
+    },
+    {
+      "name": "Saiesha Mansukhani",
+      "santa": "Sharmista Nag",
+      "clues": [
+        "I do!",
+        "I have 🤣",
+        "I don't bullshit, I speak to the point!"
+      ]
+    },
+    {
+      "name": "Sejal Selwadiya",
+      "santa": "Anu",
+      "clues": [
+        "I am a creative person",
+        "I performed at lindy hop day",
+        "I lived in a remote and breathtaking location for a long time."
+      ]
+    },
+    {
+      "name": "Shalini Ghosh",
+      "santa": "Neti Ranjan",
+      "clues": [
+        "I thrive on sarcasm",
+        "Socks and swingouts , cannot do either right",
+        "Steps steps baybee"
+      ]
+    },
+    {
+      "name": "Shamir Joseph",
+      "santa": "Dhruv Anand",
+      "clues": [
+        "I only eat food at the socials AFTER the dancing has stopped... Maximizing Dancing time!",
+        "I always try to catch a Lindy Hop Social whenever I'm traveling for work outside India",
+        "I'm almost always am the last to the leave the social... Literally closing the door with Sam & Preksha"
+      ]
+    },
+    {
+      "name": "Sharmista Nag",
+      "santa": "Tanya Mirchandani",
+      "clues": [
+        "Stay away from me if you dont like shahrukh khan and Mumbai. Period!",
+        "I love coffee so much that I got beans 5 packets of coffee beans from Vienna ( 2 were for friends)",
+        "Poor at remembering names - Be it people or dance steps :D"
+      ]
+    },
+    {
+      "name": "Siddartha N",
+      "santa": "Shalini Ghosh",
+      "clues": [
+        "We can always discuss what’s new to watch and I’ll give you personalised recommendations",
+        "You’re more likely to recognise me than to know my name",
+        "Tu vecino simpático del barrio"
+      ]
+    },
+    {
+      "name": "Tanuj Khandelwal",
+      "santa": "Saiesha Mansukhani",
+      "clues": [
+        "JOMO over FOMO",
+        "I like to take Lindy to new heights, literally !",
+        "Give me fresh air, green trails and a little adventure and I'm a happy person."
+      ]
+    },
+    {
+      "name": "Tanya Mirchandani",
+      "santa": "Jarvis",
+      "clues": [
+        "I'm trying to get out of my comfort zone and say yes to new experiences, especially dance.",
+        "My weekends have recently become a little more dance-oriented.",
+        "I might be the one asking my dance partners to repeat a step or slow it down so I can get it right in class."
       ]
     }
   ]
