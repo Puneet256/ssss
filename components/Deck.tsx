@@ -172,6 +172,12 @@ export default function Deck() {
         event.preventDefault();
         setIndex(0);
       }
+
+      if (key === "r" || key === "R") {
+        event.preventDefault();
+        window.location.assign("/?reset");
+        return;
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
