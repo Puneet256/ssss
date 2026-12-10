@@ -6,6 +6,8 @@
 export type Participant = {
   name: string;
   santa: string;
+  /** Optional nickname. The reveal shows it beside the struck-out name. */
+  nickname?: string;
   clues: [string, string, string];
 };
 

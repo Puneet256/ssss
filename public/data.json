@@ -5,7 +5,7 @@
     "date": "16 December",
     "venue": "Studio Airbound",
     "host": "Punelf",
-    "budget": "₹500–₹1,000",
+    "budget": "₹500-₹1,000",
     "tagline": "What Santa knows, Santa keeps secret."
   },
   "participants": [
@@ -132,7 +132,7 @@
       "clues": [
         "I rarely end up coming for socials but when I do, I stay till late.",
         "I am not the only one here of my name (but my name doesn't start with P).",
-        "Bee-bop-de-doo you will see me catching a smoke with Jenaang or hanging with either Shalini or Clyde."
+        "Bee-bop-de-doo you will see me catching a smoke with Jenaang or hanging with Shalini."
       ]
     },
     {
@@ -140,12 +140,12 @@
       "santa": "Belinda",
       "clues": [
         "I'll ensure an endless supply of fryums for the table at post class dinner.",
-        "I hate other people singing. No karaoke for me thanks.",
+        "I hate other people singing. Absolutely disgustigating. No karaoke for me thanks.",
         "Dyeing is my favourite hobby."
       ]
     },
     {
-      "name": "Pooja",
+      "name": "PooDed",
       "santa": "Siddartha",
       "clues": [
         "I give great food recommendations",
@@ -182,12 +182,12 @@
     },
     {
       "name": "Rishabh",
+      "nickname": "Minty",
       "santa": "Shamir",
       "clues": [
         "I run on black coffee during the day and tequila when the sun sets.",
         "I own more sneakers than I'd like to admit, but I'm still always eyeing the next pair.",
-        "If it has mint in it, I'll probably order it, and that's how I got my nickname.",
-        "I have a super COOL nickname... linked to my propensity for all things minty and fresh!"
+        "I have a super COOL nickname... and my love for all that is mint is to be blamed for it!"
       ]
     },
     {
@@ -260,6 +260,42 @@
         "I'm on a mission to get out of my comfort zone and say yes to new experiences, especially dancing.",
         "My weekends have recently become a little more dance-oriented.",
         "I might be the one asking my dance partners to repeat a step or slow it down so I can get it right in class."
+      ]
+    },
+    {
+      "name": "Kanjal",
+      "santa": "Chaitanya",
+      "clues": [
+        "I like my pets better than i like people",
+        "I have done L1 twice. ",
+        "I was a groomsmen for Prekshaa and Sam's wedding."
+      ]
+    },
+    {
+      "name": "Aneesha",
+      "santa": "Kanjal",
+      "clues": [
+        "I have hitchhiked in Bombay for short distances",
+        "I don't believe in either bananas or balloons (don't bring them near me)",
+        "You'll see me in class almost every Sunday, because I keep doing the same thing to get better"
+      ]
+    },
+    {
+      "name": "Pracheeth",
+      "santa": "Aneesha",
+      "clues": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "name": "Chaitanya",
+      "santa": "Pracheeth",
+      "clues": [
+        "C1",
+        "C2",
+        "C3"
       ]
     }
   ]

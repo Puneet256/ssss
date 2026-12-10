@@ -175,6 +175,8 @@ export default function Deck() {
 
       if (key === "r" || key === "R") {
         event.preventDefault();
+        // A full reload is the point: it re-runs the ?reset path and clears saved progress.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign("/?reset");
         return;
       }

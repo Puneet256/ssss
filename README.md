@@ -71,6 +71,9 @@ Everything lives in [`public/data.json`](public/data.json). Edit it and refresh
   are blank the deck draws a random one at load time — nobody gets themselves,
   everyone gives once — and remembers it in `localStorage` (`ssss.santas`) so a
   refresh doesn't change the answer mid-show. Adding `?reset` draws again.
+- `nickname` is optional. When a Santa has one, the reveal shows their name
+  struck through with the nickname beside it — e.g. `Rishabh` → `Minty`. The
+  intro and name spinner still use `name`.
 - Each participant needs exactly three clues.
 - Names must be unique, and nobody can be their own Santa.
 
@@ -91,6 +94,7 @@ The reveal order is shuffled in the browser on first load and kept in
 | `G` | Someone guessed early - skip to this round's reveal |
 | `Z` | Pause for a Dirty Santa interjection |
 | `Esc` | Back to the show while Dirty Santa is open |
+| `R` | Reset the draw and start from the title |
 | `F` | Fullscreen |
 | `Home` | Back to the title |
 
