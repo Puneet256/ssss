@@ -166,9 +166,9 @@
       "name": "Puneet",
       "santa": "Clyde",
       "clues": [
-        "I have a weakness for things that were probably cooler last century: like vinyls, rock music and classic cars,",
-        "I am fond of the occasioanl adventure on two wheels.",
-        "I'm not technically in charge of anything here, but somehow I keep finding myself organising things."
+        "Open your gift and take out the card.",
+        "Five letters. One guess.",
+        "Good luck."
       ]
     },
     {
@@ -282,20 +282,29 @@
     },
     {
       "name": "Pracheeth",
-      "santa": "Aneesha",
+      "santa": "Radhika",
       "clues": [
-        "P1",
-        "P2",
-        "P3"
+        "I am an expert at cooking up a South Indian breakfast feast.",
+        "I am really into anime and wear mostly anime graphic tees to class.",
+        "I contantly bombard Sam with too many dance questions,"
       ]
     },
     {
       "name": "Chaitanya",
       "santa": "Pracheeth",
       "clues": [
-        "C1",
-        "C2",
-        "C3"
+        "I like to listen to Japanese pop music from the early 1980s, if it's 1988...its too late for me.",
+        "My pet peeve is performers wearing a belt AND suspenders! I am offended!",
+        "You will catch me mostly wearing a beret or a flatcap!"
+      ]
+    },
+    {
+      "name": "Radhika",
+      "santa": "Aneesha",
+      "clues": [
+        "I fall down rabbit holes - travel, books, coffee are some that I have explored!",
+        "I absolutely love hosting people at my house.",
+        "I have a fleeting attention span. My go to questions are \"Huh?\", \"Who?\", \"What?\" \"When?\" On repeat! "
       ]
     }
   ]
