@@ -1,16 +1,20 @@
-import type { QueueEntry } from "@/model";
+import type { Entry } from "@/model";
 
+/**
+ * The three clues and the "time to guess" prompt. The same component plays the
+ * dirty clues, so the room can't tell a dirty round from a real one.
+ */
 export default function ClueSlide({
   entry,
-  clueIndex,
+  clues,
+  stage,
 }: {
-  entry: QueueEntry;
-  clueIndex: number;
+  entry: Entry;
+  clues: readonly string[];
+  stage: number;
 }) {
-  // The room is guessing the Santa, so these are the Santa's answers.
-  const clues = entry.santa.clues;
-  const isPrompt = clueIndex === clues.length;
-  const shown = isPrompt ? clues : clues.slice(0, clueIndex);
+  const isPrompt = stage >= clues.length;
+  const shown = isPrompt ? clues : clues.slice(0, stage);
 
   return (
     <section
@@ -25,8 +29,8 @@ export default function ClueSlide({
         </span>
 
         <h4 className="mt-6 font-display text-[clamp(0.9rem,2vw,3.8rem)] text-cream">
-        Who is your <span className="text-pom">Santa</span>?
-      </h4>
+          Who is your <span className="text-pom">Santa</span>?
+        </h4>
       </div>
 
       {shown.length > 0 && (
@@ -48,12 +52,12 @@ export default function ClueSlide({
           Time to guess
         </p>
       ) : (
-        <div className={clueIndex > 0 ? "mt-8" : "mt-12"}>
+        <div className={stage > 0 ? "mt-8" : "mt-12"}>
           <p className="text-xs uppercase tracking-[0.3em] text-brass">
-            Clue #{clueIndex + 1}
+            Clue #{stage + 1}
           </p>
           <p className="mt-4 font-display text-[clamp(1.5rem,3.2vw,2.7rem)] leading-snug text-cream">
-            {clues[clueIndex]}
+            {clues[stage]}
           </p>
         </div>
       )}

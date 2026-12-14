@@ -1,6 +1,6 @@
 /**
- * The model. No React in here — just the show, the running order,
- * and the flat list of slides the deck walks through.
+ * The model. No React in here — just the show, who gives to whom, and the
+ * small bits of state we keep in localStorage.
  */
 
 export type Participant = {
@@ -26,27 +26,32 @@ export type Show = {
   participants: Participant[];
 };
 
-export type QueueEntry = {
+/** One person's round: the Santee and the Santa giving to them. */
+export type Entry = {
   participant: Participant;
-  /** The person giving to `participant`. Their clues are what the room hears. */
   santa: Participant;
-  round: number;
-  previous: string[];
 };
 
-export type Slide =
-  | { kind: "title" }
-  | { kind: "intro"; entry: QueueEntry }
-  | { kind: "clue"; entry: QueueEntry; clueIndex: number }
-  | { kind: "reveal"; entry: QueueEntry }
-  | { kind: "finale" };
+export type DirtyEntry = {
+  marked: boolean;
+  clues: [string, string, string];
+};
 
-/** Handle the round intro exposes so Enter can skip the spin. */
-export type SnapRef = { current: (() => void) | null };
+export type DirtyConfig = Record<string, DirtyEntry>;
 
-const ORDER_KEY = "ssss.order";
-const INDEX_KEY = "ssss.index";
-const SANTAS_KEY = "ssss.santas";
+export type PersonProgress = {
+  /** The vague clues have been played and the room was told "never mind". */
+  dirtyShown: boolean;
+  /** The real clues and the reveal have been played. */
+  done: boolean;
+};
+
+export type Progress = Record<string, PersonProgress>;
+
+export const SANTAS_KEY = "ssss.santas";
+export const DIRTY_KEY = "ssss.dirty";
+export const PROGRESS_KEY = "ssss.progress";
+const LEGACY_KEYS = ["ssss.order", "ssss.index", "ssss.deck.v1"];
 
 export function shuffle<T>(list: readonly T[]): T[] {
   const copy = [...list];
@@ -120,66 +125,79 @@ export async function loadShow(): Promise<Show> {
   return response.json();
 }
 
-/** Last time's order, if it still fits tonight's names. Otherwise a fresh shuffle. */
-export function readOrder(names: string[]): string[] {
+/** A–Z, case-insensitive. */
+export function alphabetical(participants: readonly Participant[]): Participant[] {
+  return [...participants].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+  );
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+export function emptyDirtyEntry(): DirtyEntry {
+  return { marked: false, clues: ["", "", ""] };
+}
+
+export function readDirty(): DirtyConfig {
   try {
-    const saved = JSON.parse(localStorage.getItem(ORDER_KEY) ?? "null");
-    if (
-      Array.isArray(saved) &&
-      saved.length === names.length &&
-      saved.every((name) => names.includes(name))
-    ) {
-      return saved;
+    const raw = asRecord(JSON.parse(localStorage.getItem(DIRTY_KEY) ?? "null"));
+    if (!raw) return {};
+
+    const config: DirtyConfig = {};
+    for (const [name, value] of Object.entries(raw)) {
+      const entry = asRecord(value);
+      if (!entry) continue;
+
+      const clues = Array.isArray(entry.clues) ? entry.clues : [];
+      config[name] = {
+        marked: entry.marked === true,
+        clues: [
+          typeof clues[0] === "string" ? clues[0] : "",
+          typeof clues[1] === "string" ? clues[1] : "",
+          typeof clues[2] === "string" ? clues[2] : "",
+        ],
+      };
     }
+    return config;
   } catch {
-    // stale cache — reshuffle
+    return {};
   }
-  return shuffle(names);
 }
 
-export function readIndex(): number {
-  const saved = Number(localStorage.getItem(INDEX_KEY));
-  return Number.isFinite(saved) && saved > 0 ? saved : 0;
+export function saveDirty(config: DirtyConfig) {
+  localStorage.setItem(DIRTY_KEY, JSON.stringify(config));
 }
 
-export function saveProgress(order: string[], index: number) {
-  localStorage.setItem(ORDER_KEY, JSON.stringify(order));
-  localStorage.setItem(INDEX_KEY, String(index));
+export function readProgress(): Progress {
+  try {
+    const raw = asRecord(JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "null"));
+    if (!raw) return {};
+
+    const progress: Progress = {};
+    for (const [name, value] of Object.entries(raw)) {
+      const entry = asRecord(value);
+      if (!entry) continue;
+      progress[name] = {
+        dirtyShown: entry.dirtyShown === true,
+        done: entry.done === true,
+      };
+    }
+    return progress;
+  } catch {
+    return {};
+  }
 }
 
+export function saveProgress(progress: Progress) {
+  localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+}
+
+/** Clear who has been shown. The dirty clues and ticks are untouched. */
 export function clearProgress() {
-  localStorage.removeItem(ORDER_KEY);
-  localStorage.removeItem(INDEX_KEY);
-  localStorage.removeItem(SANTAS_KEY);
-}
-
-export function makeSlides(
-  show: Show,
-  order: string[],
-  santas: Record<string, string>,
-): Slide[] {
-  const byName = new Map(show.participants.map((p) => [p.name, p]));
-  const queue = order.map((name) => byName.get(name)!);
-
-  const slides: Slide[] = [{ kind: "title" }];
-  const previous: string[] = [];
-
-  queue.forEach((participant, i) => {
-    const entry = {
-      participant,
-      santa: byName.get(santas[participant.name])!,
-      round: i + 1,
-      previous: [...previous],
-    };
-    slides.push({ kind: "intro", entry });
-    slides.push({ kind: "clue", entry, clueIndex: 0 });
-    slides.push({ kind: "clue", entry, clueIndex: 1 });
-    slides.push({ kind: "clue", entry, clueIndex: 2 });
-    slides.push({ kind: "clue", entry, clueIndex: 3 });
-    slides.push({ kind: "reveal", entry });
-    previous.push(participant.name);
-  });
-
-  slides.push({ kind: "finale" });
-  return slides;
+  localStorage.removeItem(PROGRESS_KEY);
+  for (const key of LEGACY_KEYS) localStorage.removeItem(key);
 }

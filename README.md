@@ -1,28 +1,30 @@
 # SSSS Extravaganza
 
-A one-screen slide deck for a Secret Santa gift exchange, run like a game show.
-Black and gold, a bit of Christmas line art, press Enter to move on.
+A one-screen Secret Santa game for a room full of people, run from one laptop
+and a projector. Black and gold, a bit of Christmas line art, no sound.
 
 ![Title screen](docs/01-title.jpg)
 
 Every gift arrives with three anonymous clues. The room has to work out who
-bought it before the reveal. The host drives the whole thing from one laptop
-with one key.
+bought it before the reveal.
 
 ## The show
 
-Each person gets six slides:
+The opening screen is the full guest list, A–Z. Click a name (or arrow to it and
+press `Enter`) and that person's round plays:
 
-| Slide | What it does |
+| Screen | What it does |
 | --- | --- |
-| Round intro | Spins through the names still left, then lands on the next recipient |
 | Clue one | The vague one |
 | Clue two | Getting warmer — earlier clues stay on screen, dimmed |
 | Clue three | The dead giveaway |
 | Time to guess | All three clues dim, plus a gold prompt on the same screen |
 | The reveal | The Santa's name, in gold |
+| Back to the list | The name is greyed out and can't be opened again |
 
-Nobody is picked twice — the spin only draws from the people still to come.
+Nobody is picked twice, and the order is yours to choose on the night. The list
+remembers who has already been opened in `localStorage`, so a refresh keeps the
+greyed-out names greyed out.
 
 ## Running it
 
@@ -32,7 +34,8 @@ npm run dev
 ```
 
 Open <http://localhost:3000>. For the night itself, `npm run build && npm start`
-is a little snappier.
+is a little snappier. The host-only Dirty Santa setup lives at
+<http://localhost:3000/dirtysanta>.
 
 ## Editing the show
 
@@ -72,8 +75,7 @@ Everything lives in [`public/data.json`](public/data.json). Edit it and refresh
   everyone gives once — and remembers it in `localStorage` (`ssss.santas`) so a
   refresh doesn't change the answer mid-show. Adding `?reset` draws again.
 - `nickname` is optional. When a Santa has one, the reveal shows their name
-  struck through with the nickname beside it — e.g. `Rishabh` → `Minty`. The
-  intro and name spinner still use `name`.
+  struck through with the nickname beside it — e.g. `Rishabh` → `Minty`.
 - Each participant needs exactly three clues.
 - Names must be unique, and nobody can be their own Santa.
 
@@ -81,58 +83,62 @@ There is no validation and no import step — the data is small enough to check
 by hand. If something is wrong the deck will break, so give the file a read
 before the event.
 
-The reveal order is shuffled in the browser on first load and kept in
-`localStorage`, so refreshing mid-event resumes exactly where you were. Add
-`?reset` to the URL to reshuffle and start from the top.
-
 ## Keys
 
 | Key | Action |
 | --- | --- |
-| `Enter` / `Space` / `→` | Next slide |
-| `←` / `Backspace` | Back one slide |
-| `G` | Someone guessed early - skip to this round's reveal |
-| `Z` | Pause for a Dirty Santa interjection |
-| `Esc` | Back to the show while Dirty Santa is open |
-| `R` | Reset the draw and start from the title |
+| `→` / `↓` / `←` / `↑` | Move through the name list |
+| `Enter` / `Space` | Open the highlighted name, or move the round on |
+| `←` / `Backspace` | Back one clue |
+| `Esc` | Abandon the round and go back to the list |
+| `G` | Someone guessed early — skip to this round's reveal |
+| `R` | Clear who has been opened and go back to the title |
 | `F` | Fullscreen |
 | `Home` | Back to the title |
 
-Enter during the name spin snaps straight to the result.
+`R` reloads `/?reset`, which clears the progress in `ssss.progress` (and the old
+`ssss.order` / `ssss.index` keys). The Dirty Santa setup is left alone.
 
 ## Dirty Santa
 
-The gag-gift bit is off the script, so it isn't a slide. Press `Z` on any slide
-and the deck pauses on a wine-coloured interjection:
+Open <http://localhost:3000/dirtysanta> on the same laptop. Tick everyone who
+is getting a dirty gift on the day and write their three vague clues there.
+Ticks and text save automatically to this browser; there is no backend.
 
-`It's Dirty Santa time` → `Enter` → `Thank you, Dirty Santa` → `Enter` → back
-to the exact slide you left.
+On the night, a ticked person is indistinguishable from anyone else on the
+list. The first time you open them, the deck plays their three dirty clues in
+the normal clue layout, then:
 
-No gifter or giftee is shown — sort that out in the room. Trigger it as many
-times as you need. `Esc` bails out immediately, and `Z` is deliberately left off
-the on-screen hints so it stays a surprise.
+`Never mind, never mind.` → back to the list
+
+Nothing is revealed, and the name stays clickable. The next time you open that
+person, their real clues play and the round finishes with the usual reveal.
+
+A ticked person with fewer than three clues is skipped and plays their real
+round, so a blank envelope never reaches the screen. Clearing site data wipes
+the setup; fill it in on the laptop that will run the show.
 
 ## How it's put together
 
 It's split roughly model / view / controller, without much ceremony:
 
 ```
-model.ts                 types, shuffle, localStorage, slide building
+model.ts                 types, draw, alphabetical list, localStorage
 components/
-  Deck.tsx               controller: loading, keys, slide switching
-  DirtySanta.tsx         the off-script interjection
-  Doodles.tsx            line art, falling snow, progress line
-  slides/                one component per slide type
+  Deck.tsx               controller: loading, keys, list/round switching
+  NameList.tsx           the A–Z board
+  PersonRound.tsx        picks a dirty, real, or reveal screen
+  Doodles.tsx            line art and falling snow
+  slides/                clue, never-mind, reveal, title
 app/
   layout.tsx             fonts + metadata
   page.tsx               mounts the deck
+  dirtysanta/page.tsx    the host-only setup screen
   globals.css            theme tokens and the snow keyframe
 public/data.json         the script
 ```
 
-`model.ts` builds one flat list of slides up front, so the controller only has
-to render `slides[index]`. The art is inline SVG, so there are no image assets
-to lose.
+The art is inline SVG, so there are no image assets to lose.
 
 ## Screenshots
 
