@@ -52,7 +52,7 @@ export default function NameList({
           </div>
         </header>
 
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
           {people.map((person, i) => {
             const done = progress[person.name]?.done === true;
 
