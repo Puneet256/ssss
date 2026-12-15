@@ -96,34 +96,26 @@ before the event.
 | `F` | Fullscreen |
 | `Home` | Back to the title |
 
-`R` reloads `/?reset`, which clears the progress in `ssss.progress`, the fake
-Dirty Santa picks in `ssss.dirty-picks`, and the old `ssss.order` /
-`ssss.index` keys. The Dirty Santa setup is left alone.
+`R` reloads `/?reset`, which clears the progress in `ssss.progress` and the old
+`ssss.order` / `ssss.index` keys. The Dirty Santa setup is left alone.
 
 ## Dirty Santa
 
 Open <http://localhost:3000/dirtysanta> on the same laptop. Tick everyone who
-is getting a dirty gift on the day and write their three vague clues there.
-Ticks and text save automatically to this browser; there is no backend.
+is getting a dirty gift on the day, type the Santa name to display, and write
+their three vague clues. Ticks, names and clues save automatically to this
+browser; there is no backend.
 
 On the night, a ticked person is indistinguishable from anyone else on the
 list. The first time you open them, the deck plays their three dirty clues in
-the normal clue layout, then reveals one of eight fake names from the dirty
-pool — in exactly the same reveal layout as a real Santa, so it looks like the
-real thing:
+the normal clue layout, then reveals the name you typed — in exactly the same
+reveal layout as a real Santa, so it looks like the real thing. The next time
+you open that person, their real clues play and the round finishes with the
+usual reveal.
 
-`Tanooj`, `Pooja`, `Karan`, `Shyon`, `Mayur`, `Cindy`, `Pallavi`, `Shilpa`
-
-The pool lives in `model.ts` (`DIRTY_SANTAS`). Names are picked without repeats;
-once all eight have been shown, the pool loops for any extra dirty rounds. The
-name is assigned per person and remembered, so aborting a round before the
-reveal doesn't spend a name and reopening the same person replays the same
-reveal. The next time you open a dirty person, their real clues play and the
-round finishes with the usual reveal.
-
-A ticked person with fewer than three clues is skipped and plays their real
-round, so a blank envelope never reaches the screen. Clearing site data wipes
-the setup; fill it in on the laptop that will run the show.
+A ticked person needs a name and all three clues; otherwise they are skipped
+and play their real round, so nothing blank reaches the screen. Clearing site
+data wipes the setup; fill it in on the laptop that will run the show.
 
 ## How it's put together
 

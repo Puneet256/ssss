@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Ornaments } from "@/components/Doodles";
 import {
-  DIRTY_SANTAS,
   alphabetical,
   emptyDirtyEntry,
   loadShow,
@@ -62,14 +61,19 @@ export default function DirtySantaAdmin() {
   };
 
   const marked = people?.filter((person) => config[person.name]?.marked) ?? [];
-  const ready = marked.filter((person) =>
-    (config[person.name]?.clues ?? []).every((clue) => clue.trim()),
-  ).length;
+  const ready = marked.filter((person) => {
+    const entry = config[person.name];
+    if (!entry) return false;
+    return (
+      entry.santa.trim().length > 0 &&
+      entry.clues.every((clue) => clue.trim().length > 0)
+    );
+  }).length;
 
   const clearAll = () => {
     if (
       !window.confirm(
-        "Clear every Dirty Santa tick and clue? This can't be undone.",
+        "Clear every Dirty Santa tick, name and clue? This can't be undone.",
       )
     ) {
       return;
@@ -95,22 +99,16 @@ export default function DirtySantaAdmin() {
           </h1>
 
           <p className="mt-4 max-w-[40rem] text-sm leading-relaxed text-cream/60">
-            Tick everyone who&apos;s getting a dirty gift and write their three
-            vague clues. When you open a ticked name, the deck plays those
-            clues, then reveals one of the dirty names. Opening them again
-            plays their real clues.
-          </p>
-
-          <p className="mt-3 max-w-[40rem] text-xs leading-relaxed text-cream/45">
-            The dirty pool ({DIRTY_SANTAS.length} names):{" "}
-            {DIRTY_SANTAS.join(", ")}. Names are picked without repeats and
-            loop once all {DIRTY_SANTAS.length} have been shown.
+            Tick everyone who&apos;s getting a dirty gift, type the Santa name
+            to show, and write their three vague clues. When you open a ticked
+            name, the deck plays those clues, then reveals that name in the
+            normal reveal layout. Opening them again plays their real clues.
           </p>
 
           <p className="mt-3 max-w-[40rem] text-xs leading-relaxed text-cream/35">
             Saved in this browser only — the same browser you&apos;ll run the
-            show in. Ticked people with fewer than three clues are skipped, so
-            nothing blank reaches the screen.
+            show in. Ticked people without a name and all three clues are
+            skipped, so nothing blank reaches the screen.
           </p>
 
           {marked.length > 0 && (
@@ -127,7 +125,9 @@ export default function DirtySantaAdmin() {
             <ul className="mt-6 flex flex-col gap-2.5">
               {people.map((person) => {
                 const entry = config[person.name] ?? emptyDirtyEntry();
-                const complete = entry.clues.every((clue) => clue.trim());
+                const complete =
+                  entry.santa.trim().length > 0 &&
+                  entry.clues.every((clue) => clue.trim());
 
                 return (
                   <li
@@ -160,20 +160,35 @@ export default function DirtySantaAdmin() {
 
                       {entry.marked && !complete && (
                         <span className="ml-auto text-[0.55rem] uppercase tracking-[0.2em] text-naughty">
-                          needs 3 clues
+                          needs name + 3 clues
                         </span>
                       )}
                     </label>
 
                     {entry.marked && (
                       <div className="mt-3 flex flex-col gap-2 pl-7">
+                        <label className="flex items-center gap-2 text-brass">
+                          <span className="w-20 shrink-0 text-[0.55rem] uppercase tracking-[0.18em]">
+                            Santa name
+                          </span>
+                          <input
+                            type="text"
+                            value={entry.santa}
+                            onChange={(event) =>
+                              update(person.name, { santa: event.target.value })
+                            }
+                            placeholder="Name shown on the reveal"
+                            className="w-full border border-gold/20 bg-ink-2 px-3 py-2 text-sm text-cream/85 placeholder:text-cream/20 focus:border-gold/60 focus:outline-none"
+                          />
+                        </label>
+
                         {([0, 1, 2] as const).map((i) => (
                           <label
                             key={i}
                             className="flex items-start gap-2 text-brass"
                           >
-                            <span className="mt-2 w-3 shrink-0 text-[0.6rem]">
-                              {i + 1}.
+                            <span className="mt-2 w-20 shrink-0 text-[0.6rem]">
+                              Clue {i + 1}
                             </span>
                             <textarea
                               rows={2}
@@ -195,7 +210,7 @@ export default function DirtySantaAdmin() {
 
             <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-gold/20 pt-6">
               <p className="text-[0.55rem] uppercase tracking-[0.22em] text-cream/30">
-                Ticks and clues save automatically
+                Ticks, names and clues save automatically
               </p>
 
               <button
