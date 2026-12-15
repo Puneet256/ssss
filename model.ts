@@ -198,13 +198,10 @@ export function readDirtyPicks(): DirtyPicks {
     if (!raw) return {};
 
     const picks: DirtyPicks = {};
-    const used = new Set<string>();
     for (const [name, value] of Object.entries(raw)) {
       if (typeof value !== "string") continue;
       if (!DIRTY_SANTAS.includes(value as (typeof DIRTY_SANTAS)[number])) continue;
-      if (used.has(value)) continue;
       picks[name] = value;
-      used.add(value);
     }
     return picks;
   } catch {
@@ -218,16 +215,17 @@ export function saveDirtyPicks(picks: DirtyPicks) {
 
 /**
  * The fake Santa for this Santee. Reuses their saved pick, otherwise draws a
- * name nobody has been given yet. Null when the pool is exhausted.
+ * name nobody has been given yet. Once all names have been used it starts a
+ * fresh loop through the pool.
  */
-export function chooseDirtySanta(name: string, picks: DirtyPicks): string | null {
+export function chooseDirtySanta(name: string, picks: DirtyPicks): string {
   if (picks[name]) return picks[name];
 
   const used = new Set(Object.values(picks));
-  const available = DIRTY_SANTAS.filter((santa) => !used.has(santa));
-  if (available.length === 0) return null;
+  const unused = DIRTY_SANTAS.filter((santa) => !used.has(santa));
+  const pool = unused.length > 0 ? unused : DIRTY_SANTAS;
 
-  return available[Math.floor(Math.random() * available.length)];
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 export function readProgress(): Progress {

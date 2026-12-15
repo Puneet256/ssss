@@ -109,16 +109,17 @@ Ticks and text save automatically to this browser; there is no backend.
 On the night, a ticked person is indistinguishable from anyone else on the
 list. The first time you open them, the deck plays their three dirty clues in
 the normal clue layout, then reveals one of eight fake names from the dirty
-pool — each name is shown at most once:
+pool — in exactly the same reveal layout as a real Santa, so it looks like the
+real thing:
 
 `Tanooj`, `Pooja`, `Karan`, `Shyon`, `Mayur`, `Cindy`, `Pallavi`, `Shilpa`
 
-The pool lives in `model.ts` (`DIRTY_SANTAS`). The name is assigned per person
-and remembered, so aborting a round before the reveal doesn't spend a name and
-reopening the same person replays the same reveal. Once all eight names have
-been used, any extra ticked people go straight to their real clues. The next
-time you open a dirty person, their real clues play and the round finishes with
-the usual reveal.
+The pool lives in `model.ts` (`DIRTY_SANTAS`). Names are picked without repeats;
+once all eight have been shown, the pool loops for any extra dirty rounds. The
+name is assigned per person and remembered, so aborting a round before the
+reveal doesn't spend a name and reopening the same person replays the same
+reveal. The next time you open a dirty person, their real clues play and the
+round finishes with the usual reveal.
 
 A ticked person with fewer than three clues is skipped and plays their real
 round, so a blank envelope never reaches the screen. Clearing site data wipes
@@ -135,7 +136,7 @@ components/
   NameList.tsx           the A–Z board
   PersonRound.tsx        picks a dirty, real, or reveal screen
   Doodles.tsx            line art and falling snow
-  slides/                clue, dirty reveal, reveal, title
+  slides/                clue, reveal, title
 app/
   layout.tsx             fonts + metadata
   page.tsx               mounts the deck

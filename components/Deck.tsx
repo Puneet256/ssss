@@ -170,14 +170,15 @@ export default function Deck() {
         config.clues.every((clue) => clue.trim().length > 0);
 
       if (hasDirtyClues && !progress[name]?.dirtyShown) {
-        const dirtySanta = chooseDirtySanta(name, dirtyPicks);
-        if (dirtySanta) {
-          setRun({ name, dirty: true, stage: 0, dirtySanta });
-          return;
-        }
+        setRun({
+          name,
+          dirty: true,
+          stage: 0,
+          dirtySanta: chooseDirtySanta(name, dirtyPicks),
+        });
+        return;
       }
 
-      // Either not marked, already played, or the fake-name pool is used up.
       setRun({ name, dirty: false, stage: 0, dirtySanta: null });
     },
     [dirtyConfig, dirtyPicks, progress],

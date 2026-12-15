@@ -102,10 +102,9 @@ export default function DirtySantaAdmin() {
           </p>
 
           <p className="mt-3 max-w-[40rem] text-xs leading-relaxed text-cream/45">
-            The dirty pool ({DIRTY_SANTAS.length} names, each used at most
-            once): {DIRTY_SANTAS.join(", ")}. After all {DIRTY_SANTAS.length}{" "}
-            are shown, any extra ticked people skip straight to their real
-            clues.
+            The dirty pool ({DIRTY_SANTAS.length} names):{" "}
+            {DIRTY_SANTAS.join(", ")}. Names are picked without repeats and
+            loop once all {DIRTY_SANTAS.length} have been shown.
           </p>
 
           <p className="mt-3 max-w-[40rem] text-xs leading-relaxed text-cream/35">
