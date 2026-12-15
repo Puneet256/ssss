@@ -1,31 +1,35 @@
 import type { Entry } from "@/model";
 import ClueSlide from "./slides/ClueSlide";
-import NeverMindSlide from "./slides/NeverMindSlide";
+import DirtyRevealSlide from "./slides/DirtyRevealSlide";
 import RevealSlide from "./slides/RevealSlide";
 
 type Props = {
   entry: Entry;
   dirty: boolean;
   dirtyClues: readonly string[];
+  dirtySanta: string | null;
   stage: number;
 };
 
 /**
- * One person's round. A dirty round is three clues and then "never mind"; a
- * real round is three clues, the guess prompt, and the reveal.
+ * One person's round. A dirty round is three clues and then a fake Dirty Santa;
+ * a real round is three clues, the guess prompt, and the reveal.
  */
 export default function PersonRound({
   entry,
   dirty,
   dirtyClues,
+  dirtySanta,
   stage,
 }: Props) {
   if (dirty) {
-    return stage <= 2 ? (
-      <ClueSlide entry={entry} clues={dirtyClues} stage={stage} />
-    ) : (
-      <NeverMindSlide />
-    );
+    if (stage <= 2) {
+      return <ClueSlide entry={entry} clues={dirtyClues} stage={stage} />;
+    }
+
+    return dirtySanta ? (
+      <DirtyRevealSlide entry={entry} name={dirtySanta} />
+    ) : null;
   }
 
   if (stage <= 3) {

@@ -15,13 +15,17 @@ import {
   DIRTY_KEY,
   PROGRESS_KEY,
   alphabetical,
+  chooseDirtySanta,
   clearProgress,
   loadShow,
   readDirty,
+  readDirtyPicks,
   readProgress,
   resolveSantas,
+  saveDirtyPicks,
   saveProgress,
   type DirtyConfig,
+  type DirtyPicks,
   type Entry,
   type PersonProgress,
   type Progress,
@@ -32,8 +36,10 @@ type Run = {
   name: string;
   /** The vague clues play instead of the real ones. */
   dirty: boolean;
-  /** 0–2 clues, 3 prompt (real) or never-mind (dirty), 4 reveal (real). */
+  /** 0–2 clues, 3 prompt (real) or dirty reveal, 4 reveal (real). */
   stage: number;
+  /** The fake name shown at the end of a dirty round. */
+  dirtySanta: string | null;
 };
 
 function toggleFullscreen() {
@@ -63,6 +69,7 @@ export default function Deck() {
   const [show, setShow] = useState<Show | null>(null);
   const [santas, setSantas] = useState<Record<string, string> | null>(null);
   const [dirtyConfig, setDirtyConfig] = useState<DirtyConfig>({});
+  const [dirtyPicks, setDirtyPicks] = useState<DirtyPicks>({});
   const [progress, setProgress] = useState<Progress>({});
   const [ready, setReady] = useState(false);
 
@@ -86,6 +93,7 @@ export default function Deck() {
       setShow(data);
       setSantas(resolveSantas(data.participants));
       setDirtyConfig(readDirty());
+      setDirtyPicks(readDirtyPicks());
       setProgress(readProgress());
       setReady(true);
     })().catch((err) => console.error("Could not load /data.json", err));
@@ -161,13 +169,18 @@ export default function Deck() {
         config?.marked === true &&
         config.clues.every((clue) => clue.trim().length > 0);
 
-      setRun({
-        name,
-        dirty: hasDirtyClues && !progress[name]?.dirtyShown,
-        stage: 0,
-      });
+      if (hasDirtyClues && !progress[name]?.dirtyShown) {
+        const dirtySanta = chooseDirtySanta(name, dirtyPicks);
+        if (dirtySanta) {
+          setRun({ name, dirty: true, stage: 0, dirtySanta });
+          return;
+        }
+      }
+
+      // Either not marked, already played, or the fake-name pool is used up.
+      setRun({ name, dirty: false, stage: 0, dirtySanta: null });
     },
-    [dirtyConfig, progress],
+    [dirtyConfig, dirtyPicks, progress],
   );
 
   const closeRun = useCallback(() => setRun(null), []);
@@ -185,8 +198,23 @@ export default function Deck() {
       finishRun();
       return;
     }
-    setRun({ ...run, stage: run.stage + 1 });
-  }, [run, finishRun]);
+
+    const nextStage = run.stage + 1;
+
+    // A fake name is only spent once its reveal actually comes up.
+    if (
+      run.dirty &&
+      nextStage === lastStage(true) &&
+      run.dirtySanta &&
+      dirtyPicks[run.name] !== run.dirtySanta
+    ) {
+      const next = { ...dirtyPicks, [run.name]: run.dirtySanta };
+      setDirtyPicks(next);
+      saveDirtyPicks(next);
+    }
+
+    setRun({ ...run, stage: nextStage });
+  }, [run, finishRun, dirtyPicks]);
 
   const back = useCallback(() => {
     if (!run) return;
@@ -336,6 +364,7 @@ export default function Deck() {
               entry={activeEntry}
               dirty={run.dirty}
               dirtyClues={dirtyClues}
+              dirtySanta={run.dirtySanta}
               stage={run.stage}
             />
           </div>

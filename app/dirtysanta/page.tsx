@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Ornaments } from "@/components/Doodles";
 import {
+  DIRTY_SANTAS,
   alphabetical,
   emptyDirtyEntry,
   loadShow,
@@ -96,8 +97,15 @@ export default function DirtySantaAdmin() {
           <p className="mt-4 max-w-[40rem] text-sm leading-relaxed text-cream/60">
             Tick everyone who&apos;s getting a dirty gift and write their three
             vague clues. When you open a ticked name, the deck plays those
-            clues, says &ldquo;never mind, never mind&rdquo;, and goes back to
-            the list. Opening them again plays their real clues.
+            clues, then reveals one of the dirty names. Opening them again
+            plays their real clues.
+          </p>
+
+          <p className="mt-3 max-w-[40rem] text-xs leading-relaxed text-cream/45">
+            The dirty pool ({DIRTY_SANTAS.length} names, each used at most
+            once): {DIRTY_SANTAS.join(", ")}. After all {DIRTY_SANTAS.length}{" "}
+            are shown, any extra ticked people skip straight to their real
+            clues.
           </p>
 
           <p className="mt-3 max-w-[40rem] text-xs leading-relaxed text-cream/35">

@@ -39,8 +39,27 @@ export type DirtyEntry = {
 
 export type DirtyConfig = Record<string, DirtyEntry>;
 
+/**
+ * Fake names for the end of a dirty round. Each one is shown at most once per
+ * show, so the pool caps how many dirty rounds can play.
+ */
+export const DIRTY_SANTAS = [
+  "Tanooj",
+  "Pooja",
+  "Karan",
+  "Shyon",
+  "Mayur",
+  "Cindy",
+  "Pallavi",
+  "Shilpa",
+] as const;
+
+/** Which fake Santa each Santee gets. Persisted so a replay is consistent. */
+export type DirtyPicks = Record<string, string>;
+
+
 export type PersonProgress = {
-  /** The vague clues have been played and the room was told "never mind". */
+  /** The dirty clue round and its fake reveal have been played. */
   dirtyShown: boolean;
   /** The real clues and the reveal have been played. */
   done: boolean;
@@ -51,6 +70,7 @@ export type Progress = Record<string, PersonProgress>;
 export const SANTAS_KEY = "ssss.santas";
 export const DIRTY_KEY = "ssss.dirty";
 export const PROGRESS_KEY = "ssss.progress";
+export const DIRTY_PICKS_KEY = "ssss.dirty-picks";
 const LEGACY_KEYS = ["ssss.order", "ssss.index", "ssss.deck.v1"];
 
 export function shuffle<T>(list: readonly T[]): T[] {
@@ -172,6 +192,44 @@ export function saveDirty(config: DirtyConfig) {
   localStorage.setItem(DIRTY_KEY, JSON.stringify(config));
 }
 
+export function readDirtyPicks(): DirtyPicks {
+  try {
+    const raw = asRecord(JSON.parse(localStorage.getItem(DIRTY_PICKS_KEY) ?? "null"));
+    if (!raw) return {};
+
+    const picks: DirtyPicks = {};
+    const used = new Set<string>();
+    for (const [name, value] of Object.entries(raw)) {
+      if (typeof value !== "string") continue;
+      if (!DIRTY_SANTAS.includes(value as (typeof DIRTY_SANTAS)[number])) continue;
+      if (used.has(value)) continue;
+      picks[name] = value;
+      used.add(value);
+    }
+    return picks;
+  } catch {
+    return {};
+  }
+}
+
+export function saveDirtyPicks(picks: DirtyPicks) {
+  localStorage.setItem(DIRTY_PICKS_KEY, JSON.stringify(picks));
+}
+
+/**
+ * The fake Santa for this Santee. Reuses their saved pick, otherwise draws a
+ * name nobody has been given yet. Null when the pool is exhausted.
+ */
+export function chooseDirtySanta(name: string, picks: DirtyPicks): string | null {
+  if (picks[name]) return picks[name];
+
+  const used = new Set(Object.values(picks));
+  const available = DIRTY_SANTAS.filter((santa) => !used.has(santa));
+  if (available.length === 0) return null;
+
+  return available[Math.floor(Math.random() * available.length)];
+}
+
 export function readProgress(): Progress {
   try {
     const raw = asRecord(JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "null"));
@@ -196,8 +254,9 @@ export function saveProgress(progress: Progress) {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
 }
 
-/** Clear who has been shown. The dirty clues and ticks are untouched. */
+/** Clear who has been shown and the fake-Santa draw. The dirty clues stay. */
 export function clearProgress() {
   localStorage.removeItem(PROGRESS_KEY);
+  localStorage.removeItem(DIRTY_PICKS_KEY);
   for (const key of LEGACY_KEYS) localStorage.removeItem(key);
 }
